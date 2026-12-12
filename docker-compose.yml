@@ -1,0 +1,28 @@
+# Alternative to Replit: run on any VPS with `docker compose up -d --build`
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dian
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dian_change_me}
+      POSTGRES_DB: dian
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dian"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  bot:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://dian:${POSTGRES_PASSWORD:-dian_change_me}@db:5432/dian
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:

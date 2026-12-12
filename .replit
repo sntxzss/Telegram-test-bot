@@ -1,0 +1,10 @@
+modules = ["python-3.12", "postgresql-16"]
+run = "pip install -q -r requirements.txt && python -m app.main"
+
+[nix]
+channel = "stable-24_05"
+
+[deployment]
+deploymentTarget = "vm"
+build = ["pip", "install", "-r", "requirements.txt"]
+run = ["python", "-m", "app.main"]
